@@ -1,213 +1,268 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>한국 전근대사 인터랙티브 인포그래픽</title>
-
-<script src="https://cdn.tailwindcss.com"></script>
-
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
-
-<style>
-body{
-  font-family:'Noto Sans KR', sans-serif;
-  background:#f8fafc;
-  scroll-behavior:smooth;
-}
-.timeline-btn{
-  @apply px-3 py-2 rounded-full text-sm font-semibold transition;
-}
-.section{
-  @apply max-w-4xl mx-auto p-6 mb-12;
-}
-.card{
-  @apply bg-white shadow-lg rounded-2xl p-6 mb-4 transition hover:shadow-2xl;
-}
-.progress-bar{
-  position:fixed;
-  top:0;
-  left:0;
-  height:5px;
-  background:#2563eb;
-  width:0%;
-  z-index:9999;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국 전근대사 상세 연대기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e2e8f0;
+        }
+        @media (min-width: 768px) {
+            .timeline-line::before { left: 24px; }
+        }
+        .tab-active { transform: scale(1.02); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .transition-all { transition: all 0.3s ease; }
+    </style>
 </head>
+<body class="p-4 md:p-8">
 
-<body>
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-xs font-bold tracking-widest mb-4 border border-indigo-100">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                <span>VISUAL KOREA HISTORY</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-black text-slate-800 mb-4 italic">한국 전근대사 연대기</h1>
+            <p class="text-slate-500 text-lg">선사 시대부터 조선 후기까지의 핵심 흐름을 한눈에 살펴보세요.</p>
+        </header>
 
-<div class="progress-bar" id="progressBar"></div>
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-wrap justify-center gap-3 mb-10" id="tabContainer">
+            <button onclick="switchTab('prehistoric')" id="btn-prehistoric" class="tab-btn px-6 py-3 rounded-xl font-bold transition-all border bg-white text-slate-600 border-slate-200 hover:border-orange-400">선사 및 국가 형성</button>
+            <button onclick="switchTab('threeKingdoms')" id="btn-threeKingdoms" class="tab-btn px-6 py-3 rounded-xl font-bold transition-all border bg-white text-slate-600 border-slate-200 hover:border-blue-400">삼국 및 남북국</button>
+            <button onclick="switchTab('goryeo')" id="btn-goryeo" class="tab-btn px-6 py-3 rounded-xl font-bold transition-all border bg-white text-slate-600 border-slate-200 hover:border-emerald-400">고려 시대</button>
+            <button onclick="switchTab('joseon')" id="btn-joseon" class="tab-btn px-6 py-3 rounded-xl font-bold transition-all border bg-white text-slate-600 border-slate-200 hover:border-rose-400">조선 시대</button>
+        </nav>
 
-<header class="text-center py-12 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
-  <h1 class="text-3xl md:text-5xl font-extrabold mb-4">🇰🇷 한국 전근대사</h1>
-  <p class="text-lg md:text-xl">선사 시대 ~ 조선 후기 흐름 인포그래픽</p>
-</header>
+        <!-- Main Content Card -->
+        <div class="bg-white rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden min-h-[600px]">
+            <!-- Banner Section -->
+            <div id="eraBanner" class="p-8 md:p-12 text-white transition-all duration-500">
+                <h2 id="eraTitle" class="text-3xl md:text-4xl font-black mb-4">시대를 선택해주세요</h2>
+                <p id="eraSummary" class="text-white/90 text-lg leading-relaxed max-w-3xl">내용을 불러오는 중입니다...</p>
+            </div>
 
-<!-- 타임라인 -->
-<nav class="sticky top-0 bg-white shadow-md z-50 p-3 flex gap-2 overflow-x-auto">
-  <button onclick="scrollToSection('prehistoric')" class="timeline-btn bg-gray-200 hover:bg-blue-500 hover:text-white">선사</button>
-  <button onclick="scrollToSection('three')" class="timeline-btn bg-gray-200 hover:bg-blue-500 hover:text-white">삼국</button>
-  <button onclick="scrollToSection('goryeo')" class="timeline-btn bg-gray-200 hover:bg-blue-500 hover:text-white">고려</button>
-  <button onclick="scrollToSection('joseon')" class="timeline-btn bg-gray-200 hover:bg-blue-500 hover:text-white">조선</button>
-</nav>
+            <!-- Timeline Content -->
+            <div class="p-6 md:p-12 bg-slate-50/50 relative timeline-line">
+                <div id="eventsContainer" class="space-y-12">
+                    <!-- Events will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
 
-<!-- 선사 -->
-<section id="prehistoric" class="section">
-<h2 class="text-2xl font-bold mb-6">1️⃣ 선사 시대 및 국가 형성</h2>
+    <script>
+        const historyData = {
+            prehistoric: {
+                title: '선사 시대 및 국가의 형성',
+                summary: '한반도에 인류가 정착하고 최초의 국가 고조선이 탄생하며, 철기 문화를 바탕으로 여러 연맹 국가들이 성장한 시기입니다.',
+                color: '#b45309', // amber-700
+                lightColor: '#fffbeb',
+                events: [
+                    {
+                        time: '약 70만 년 전',
+                        name: '구석기 시대: 생존의 도구',
+                        description: '뗀석기를 사용하여 사냥과 채집을 하며 동굴이나 막집에서 무리 지어 생활했습니다.',
+                        details: ['주요 유물: 주먹도끼, 슴베찌르개', '생활: 불의 사용, 이동 생활, 평등 사회']
+                    },
+                    {
+                        time: '기원전 8,000년',
+                        name: '신석기 시대: 농경 혁명',
+                        description: '간석기와 토기를 제작하고 정착 생활을 시작하면서 씨족 중심의 공동체가 형성되었습니다.',
+                        details: ['주요 유물: 빗살무늬 토기, 가락바퀴', '특징: 애니미즘 등 원시 신앙 발생, 농경 시작']
+                    },
+                    {
+                        time: '기원전 2333년',
+                        name: '고조선 건국: 최초의 국가',
+                        description: '단군왕검이 건국한 최초의 국가로, 청동기 문화를 바탕으로 제정일치 사회를 이루었습니다.',
+                        details: ['주요 유물: 비파형 동검, 탁자식 고인돌', '법률: 8조법 (생명과 재산 중시)']
+                    },
+                    {
+                        time: '기원전 108년 ~ 1세기',
+                        name: '철기 보급과 초기 국가들',
+                        description: '철기 농기구로 생산력이 증대되었으며 부여, 고구려, 삼한 등이 연맹체로 성장했습니다.',
+                        details: ['부여: 사출도, 영고', '삼한: 제정 분리(소도), 벼농사 발달']
+                    }
+                ]
+            },
+            threeKingdoms: {
+                title: '삼국 및 남북국 시대',
+                summary: '고구려, 백제, 신라가 경쟁하며 중앙집권 국가로 성장하고, 이후 통일 신라와 발해가 공존한 화려한 고대 문화기입니다.',
+                color: '#4338ca', // indigo-700
+                lightColor: '#eef2ff',
+                events: [
+                    {
+                        time: '4세기',
+                        name: '백제의 전성기 (근초고왕)',
+                        description: '한강 유역을 장악하고 요서, 산둥, 규슈까지 진출하며 동아시아 해상 무역을 주도했습니다.',
+                        details: ['업적: 마한 전 지역 통합, 부자 상속 확립', '교류: 일본에 칠지도 하사, 한자 전파']
+                    },
+                    {
+                        time: '5세기',
+                        name: '고구려의 전성기 (광개토·장수왕)',
+                        description: '만주 대륙과 한반도 중부까지 장악하며 동북아시아의 패자로 군림했습니다.',
+                        details: ['업적: 독자 연호 영락 사용, 평양 천도', '유물: 광개토대왕릉비, 충주 고구려비']
+                    },
+                    {
+                        time: '6세기',
+                        name: '신라의 비상 (진흥왕)',
+                        description: '화랑도를 개편하고 한강 유역을 차지하며 삼국 통일의 기반을 마련했습니다.',
+                        details: ['업적: 대가야 병합, 북한산 순수비 건립', '특징: 불교 공인 이후 왕권의 비약적 강화']
+                    },
+                    {
+                        time: '676년 / 698년',
+                        name: '나당 전쟁 승리와 발해 건국',
+                        description: '신라가 당의 세력을 몰아내고 통일을 이뤘으며, 북쪽에는 고구려를 계승한 발해가 등장했습니다.',
+                        details: ['신라: 신문왕의 체제 정비, 국학 설립', '발해: 대조영 건국, 해동성국으로 번영']
+                    }
+                ]
+            },
+            goryeo: {
+                title: '고려 시대',
+                summary: '태조 왕건의 실질적 민족 통일과 화려한 귀족 문화, 그리고 끊임없는 외침을 이겨낸 저항의 역사입니다.',
+                color: '#059669', // emerald-600
+                lightColor: '#ecfdf5',
+                events: [
+                    {
+                        time: '10세기',
+                        name: '고려 건국과 체제 정비',
+                        description: '태조 왕건이 개경에 건국하고, 성종 대에 이르러 유교적 중앙 집권 체제를 완성했습니다.',
+                        details: ['태조: 훈요 10조, 호족 융합 정책', '성종: 2성 6부 정비, 시무 28조 수용']
+                    },
+                    {
+                        time: '11세기 ~ 12세기',
+                        name: '거란 및 여진의 침입 격퇴',
+                        description: '강감찬의 귀주 대첩과 서희의 외교 담판 등으로 북방 민족의 위협을 자주적으로 막아냈습니다.',
+                        details: ['업적: 서희의 강동 6주 확보', '방어: 강감찬의 귀주 대첩, 윤관의 별무반']
+                    },
+                    {
+                        time: '1170년 ~ 13세기',
+                        name: '무신 정권과 대몽 항쟁',
+                        description: '무신들이 권력을 잡은 혼란기에도 몽골의 침략에 맞서 강화도에서 40년간 항전했습니다.',
+                        details: ['항전: 처인성 전투 승리, 팔만대장경 판각', '저항: 삼별초의 끝까지 멈추지 않은 항쟁']
+                    },
+                    {
+                        time: '14세기',
+                        name: '공민왕의 개혁과 조선 개창',
+                        description: '원나라의 간섭을 배제하려 했으나 결국 신진 사대부와 신흥 무인 세력에 의해 교체되었습니다.',
+                        details: ['개혁: 쌍성총관부 탈환, 전민변정도감 설치', '등장: 이성계의 위화도 회군과 과전법']
+                    }
+                ]
+            },
+            joseon: {
+                title: '조선 시대',
+                summary: '성리학적 유교 이념을 바탕으로 통치 체제를 확립하고 독자적인 민족 문화를 완성한 시기입니다.',
+                color: '#be123c', // rose-700
+                lightColor: '#fff1f2',
+                events: [
+                    {
+                        time: '15세기',
+                        name: '조선의 건국과 황금기',
+                        description: '민본 정치를 지향하며 세종 대에 이르러 민족 문화가 찬란하게 꽃피었습니다.',
+                        details: ['세종: 훈민정음 창제, 집현전 학문 발전', '성종: 경국대전 완성으로 법치 체제 정비']
+                    },
+                    {
+                        time: '1592년 ~ 1636년',
+                        name: '임진왜란과 병자호란',
+                        description: '일본과 만주족의 침략으로 국토가 황폐해졌으나 온 국민이 힘을 합쳐 국난을 극복했습니다.',
+                        details: ['전투: 이순신의 수군 활약과 의병 봉기', '결과: 비변사 기능 강화, 대동법 시행 계기']
+                    },
+                    {
+                        time: '18세기',
+                        name: '조선의 중흥 (영·정조)',
+                        description: '탕평 정책으로 왕권을 강화하고 실학을 통해 사회 개혁과 문화 발전을 도모했습니다.',
+                        details: ['영조: 균역법 시행, 탕평비 건립', '정조: 규장각 설치, 수원 화성 축조, 실학']
+                    },
+                    {
+                        time: '19세기',
+                        name: '세도 정치와 사회 동요',
+                        description: '특정 가문의 권력 독점과 삼정의 문란으로 농민 봉기가 빈번해지며 쇠퇴의 길을 걸었습니다.',
+                        details: ['현상: 삼정의 문란으로 민생 도탄', '사건: 홍경래의 난, 임술 농민 봉기 발생']
+                    }
+                ]
+            }
+        };
 
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🪨 구석기 (~70만 년 전)</h3>
-<div class="hidden mt-3 text-gray-700">
-이동 생활, 채집·사냥<br>
-떼석기 사용<br>
-주먹도끼(연천 전곡리), 슴베찌르개
-</div>
-</div>
+        function switchTab(id) {
+            const data = historyData[id];
+            
+            // Update Active Tab Button
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.style.backgroundColor = '#fff';
+                btn.style.color = '#475569';
+                btn.style.borderColor = '#e2e8f0';
+                btn.classList.remove('tab-active');
+            });
+            const activeBtn = document.getElementById('btn-' + id);
+            activeBtn.style.backgroundColor = data.color;
+            activeBtn.style.color = '#fff';
+            activeBtn.style.borderColor = 'transparent';
+            activeBtn.classList.add('tab-active');
 
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🌾 신석기 (기원전 8,000년)</h3>
-<div class="hidden mt-3 text-gray-700">
-농경·목축 시작 (신석기 혁명)<br>
-정착 생활, 평등 사회<br>
-빗살무늬 토기(암사동), 갈돌·갈판
-</div>
-</div>
+            // Update Banner
+            const banner = document.getElementById('eraBanner');
+            banner.style.backgroundColor = data.color;
+            document.getElementById('eraTitle').innerText = data.title;
+            document.getElementById('eraSummary').innerText = data.summary;
 
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🗡 청동기 (기원전 2333년)</h3>
-<div class="hidden mt-3 text-gray-700">
-고조선 건국(단군왕검)<br>
-계급 분화, 천손 사상<br>
-비파형 동검, 고인돌
-</div>
-</div>
+            // Render Events
+            const container = document.getElementById('eventsContainer');
+            container.innerHTML = '';
+            
+            data.events.forEach((ev, idx) => {
+                const eventDiv = document.createElement('div');
+                eventDiv.className = 'relative pl-12 md:pl-20 group transition-all duration-500 opacity-0 transform translate-y-4';
+                eventDiv.style.animation = `fadeInUp 0.5s ease forwards ${idx * 0.1}s`;
+                
+                let detailsHtml = '';
+                ev.details.forEach(d => {
+                    detailsHtml += `
+                        <div class="flex items-start gap-2">
+                            <div class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${data.color}"></div>
+                            <span class="text-xs font-bold text-slate-500">${d}</span>
+                        </div>
+                    `;
+                });
 
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">⚔ 철기 (기원전 108년 이후)</h3>
-<div class="hidden mt-3 text-gray-700">
-위만조선 멸망<br>
-8조법 운영<br>
-세형 동검, 명도전, 붓
-</div>
-</div>
+                eventDiv.innerHTML = `
+                    <div class="absolute left-[-5px] md:left-[9px] top-1 w-8 h-8 rounded-full border-4 border-white shadow-md z-10" style="background-color: ${data.color}"></div>
+                    <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all">
+                        <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black tracking-tighter mb-3 border" style="background-color: ${data.lightColor}; color: ${data.color}; border-color: ${data.color}22">
+                            ${ev.time}
+                        </span>
+                        <h3 class="text-xl font-black text-slate-800 mb-2">${ev.name}</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed mb-6">${ev.description}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+                            ${detailsHtml}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(eventDiv);
+            });
+        }
 
-</section>
+        // Add Animation Styles
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fadeInUp {
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
 
-<!-- 삼국 -->
-<section id="three" class="section">
-<h2 class="text-2xl font-bold mb-6">2️⃣ 삼국 및 남북국 시대</h2>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🏯 삼국 발전</h3>
-<div class="hidden mt-3 text-gray-700">
-부여·고구려·삼한 성장<br>
-율령 반포 및 관제 정비<br>
-장수왕 평양 천도<br>
-612년 살수 대첩
-</div>
-</div>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🌅 남북국 시대</h3>
-<div class="hidden mt-3 text-gray-700">
-676년 삼국 통일 완수<br>
-9주 5소경<br>
-발해 건국(698)<br>
-불국사·석굴암
-</div>
-</div>
-</section>
-
-<!-- 고려 -->
-<section id="goryeo" class="section">
-<h2 class="text-2xl font-bold mb-6">3️⃣ 고려 시대</h2>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">📜 건국과 체제 정비</h3>
-<div class="hidden mt-3 text-gray-700">
-태조 왕건 후삼국 통일<br>
-광종 과거제 실시<br>
-성종 2성 6부 정비
-</div>
-</div>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">⚔ 무신 정권과 외세 항쟁</h3>
-<div class="hidden mt-3 text-gray-700">
-무신 정변<br>
-만적의 난<br>
-몽골 침입과 대몽 항쟁<br>
-팔만대장경 제작
-</div>
-</div>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🌿 원 간섭기</h3>
-<div class="hidden mt-3 text-gray-700">
-공민왕 반원 개혁<br>
-성리학 수용<br>
-신진 사대부 성장
-</div>
-</div>
-</section>
-
-<!-- 조선 -->
-<section id="joseon" class="section">
-<h2 class="text-2xl font-bold mb-6">4️⃣ 조선 시대</h2>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🌿 조선 전기</h3>
-<div class="hidden mt-3 text-gray-700">
-1392년 건국<br>
-훈민정음 창제<br>
-경국대전 완성
-</div>
-</div>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🔥 조선 중기</h3>
-<div class="hidden mt-3 text-gray-700">
-임진왜란<br>
-병자호란<br>
-비변사 강화<br>
-붕당 정치
-</div>
-</div>
-
-<div class="card" onclick="toggle(this)">
-<h3 class="font-bold text-lg">🌾 조선 후기</h3>
-<div class="hidden mt-3 text-gray-700">
-영·정조 탕평 정치<br>
-수원 화성<br>
-실학 발달<br>
-세도 정치와 농민 봉기
-</div>
-</div>
-</section>
-
-<footer class="text-center py-10 text-gray-500 text-sm">
-© 2026 Korean History Interactive Infographic
-</footer>
-
-<script>
-function scrollToSection(id){
-  document.getElementById(id).scrollIntoView({behavior:'smooth'});
-}
-
-function toggle(element){
-  const content = element.querySelector('div');
-  content.classList.toggle('hidden');
-}
-
-window.onscroll = function() {
-  let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-  let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-  let scrolled = (winScroll / height) * 100;
-  document.getElementById("progressBar").style.width = scrolled + "%";
-};
-</script>
-
+        // Initial Load: 미리보기(iframe) 환경에서 확실하게 작동하도록 즉시 실행으로 변경
+        switchTab('prehistoric');
+    </script>
 </body>
 </html>
